@@ -13,6 +13,11 @@ services:
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
+    networks:
+      - ffmpegserv
 
 volumes:
   ffmpeg-data:
+
+networks:
+  ffmpegserv:
