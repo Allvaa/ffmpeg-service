@@ -8,7 +8,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/ffmpeg-service ./cmd/server
 
 FROM alpine:3.22
-RUN apk add --no-cache ffmpeg ca-certificates tzdata \
+RUN apk add --no-cache ffmpeg ca-certificates tzdata tini \
 	&& addgroup -S app \
 	&& adduser -S -G app -h /app app \
 	&& mkdir -p /data /tmp/ffmpeg-service \
@@ -25,4 +25,4 @@ ENV HOME=/tmp \
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
 	CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
-ENTRYPOINT ["ffmpeg-service"]
+ENTRYPOINT ["/sbin/tini", "--", "ffmpeg-service"]
