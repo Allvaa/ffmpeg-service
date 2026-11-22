@@ -1,0 +1,19 @@
+services:
+  ffmpeg-service:
+    build: .
+    image: ffmpeg-service:latest
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      - ffmpeg-data:/data
+    tmpfs:
+      - /tmp:size=2g
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  ffmpeg-data:
