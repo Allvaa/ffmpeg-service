@@ -1,7 +1,6 @@
 services:
   ffmpeg-service:
-    build: .
-    image: ffmpeg-service:latest
+    image: ghcr.io/allvaa/ffmpeg-service:latest
     ports:
       - "8080:8080"
     env_file:
