@@ -2,11 +2,13 @@ package storage
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
 	"mime"
+	"net/http"
 	"os"
 	"path"
 	"strings"
@@ -26,6 +28,7 @@ type S3 struct {
 	bucket     string
 	prefix     string
 	presignTTL time.Duration
+	httpClient http.Client
 }
 
 func NewS3(ctx context.Context, cfg S3Config) (*S3, error) {
@@ -40,7 +43,16 @@ func NewS3(ctx context.Context, cfg S3Config) (*S3, error) {
 	if region == "" {
 		region = "us-east-1"
 	}
-	opts, err := awsconfig.LoadDefaultConfig(ctx, awsconfig.WithRegion(region))
+	opts, err := awsconfig.LoadDefaultConfig(ctx, awsconfig.WithRegion(region), awsconfig.WithHTTPClient(
+		&http.Client{
+			Transport: &http.Transport{
+				TLSClientConfig: &tls.Config{
+					MinVersion: tls.VersionTLS12,
+					MaxVersion: tls.VersionTLS12,
+				},
+			},
+		},
+	))
 	if err != nil {
 		return nil, fmt.Errorf("load aws config: %w", err)
 	}
