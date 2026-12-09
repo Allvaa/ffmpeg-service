@@ -17,7 +17,6 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
-	"github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 
 	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
@@ -25,12 +24,10 @@ import (
 
 type S3 struct {
 	client     *s3.Client
-	uploader   *transfermanager.Client
 	presigner  *s3.PresignClient
 	bucket     string
 	prefix     string
 	presignTTL time.Duration
-	httpClient http.Client
 }
 
 func NewS3(ctx context.Context, cfg S3Config) (*S3, error) {
@@ -89,7 +86,6 @@ func NewS3(ctx context.Context, cfg S3Config) (*S3, error) {
 
 	return &S3{
 		client:     client,
-		uploader:   transfermanager.New(client),
 		presigner:  s3.NewPresignClient(presignClient),
 		bucket:     cfg.Bucket,
 		prefix:     normalizePrefix(cfg.Prefix),
@@ -164,7 +160,7 @@ func (s *S3) Put(ctx context.Context, _ string, name string, src io.Reader) (Fil
 		CreatedAt:   time.Now().UTC(),
 	}
 
-	_, err = s.uploader.UploadObject(ctx, &transfermanager.UploadObjectInput{
+	_, err = s.client.PutObject(ctx, &s3.PutObjectInput{
 		Bucket:        aws.String(s.bucket),
 		Key:           aws.String(s.key(key)),
 		Body:          src,
